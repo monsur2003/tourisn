@@ -1,0 +1,792 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interactive Tourism Map - Wayward</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            line-height: 1.6;
+            color: #333;
+        }
+
+        /* Navigation */
+        nav {
+            background: white;
+            padding: 1.5rem 5%;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #000;
+            text-transform: uppercase;
+            letter-spacing: -1px;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+            align-items: center;
+        }
+
+        .nav-links a {
+            color: #333;
+            text-decoration: none;
+            font-weight: 500;
+            transition: color 0.3s;
+        }
+
+        .nav-links a:hover {
+            color: #00D4C8;
+        }
+
+        .cta-button {
+            background: #E91E8C;
+            color: white;
+            padding: 0.75rem 1.5rem;
+            border-radius: 5px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: transform 0.2s, box-shadow 0.2s;
+            display: inline-block;
+        }
+
+        .cta-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(233, 30, 140, 0.3);
+        }
+
+        /* Hero Section */
+        .hero {
+            background: linear-gradient(135deg, #E0F9F7 0%, #F0FDFC 100%);
+            padding: 5rem 5% 3rem;
+            text-align: center;
+        }
+
+        .hero h1 {
+            font-size: 3.5rem;
+            line-height: 1.1;
+            margin-bottom: 1.5rem;
+            color: #000;
+            max-width: 900px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .hero p {
+            font-size: 1.25rem;
+            color: #555;
+            margin-bottom: 2rem;
+            max-width: 700px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .hero-visual {
+            max-width: 1000px;
+            margin: 3rem auto 0;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 20px 60px rgba(0, 212, 200, 0.2);
+        }
+
+        .map-placeholder {
+            width: 100%;
+            height: 500px;
+            background: linear-gradient(135deg, #00D4C8 0%, #00A89B 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.5rem;
+            font-weight: bold;
+        }
+
+        /* Section Styles */
+        section {
+            padding: 5rem 5%;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .section-header {
+            text-align: center;
+            margin-bottom: 4rem;
+        }
+
+        .section-header h2 {
+            font-size: 2.75rem;
+            margin-bottom: 1rem;
+            color: #000;
+        }
+
+        .section-header p {
+            font-size: 1.25rem;
+            color: #666;
+            max-width: 700px;
+            margin: 0 auto;
+        }
+
+        .highlight {
+            color: #E91E8C;
+        }
+
+        /* Benefits Grid */
+        .benefits-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 2rem;
+        }
+
+        .benefit-card {
+            background: white;
+            border-radius: 10px;
+            padding: 2rem;
+            text-align: center;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.05);
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        .benefit-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+        }
+
+        .benefit-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+
+        .benefit-card h3 {
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+            color: #000;
+        }
+
+        .benefit-card p {
+            color: #666;
+            line-height: 1.7;
+        }
+
+        /* Feature Sections */
+        .feature-section {
+            background: #F9FAFB;
+            padding: 5rem 5%;
+        }
+
+        .feature-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 4rem;
+            align-items: center;
+        }
+
+        .feature-visual {
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+        }
+
+        .feature-visual img {
+            width: 100%;
+            height: auto;
+            display: block;
+        }
+
+        .feature-placeholder {
+            width: 100%;
+            height: 400px;
+            background: linear-gradient(135deg, #E0F9F7 0%, #F0FDFC 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            color: #00A89B;
+        }
+
+        .feature-text h3 {
+            font-size: 2rem;
+            margin-bottom: 1.5rem;
+            color: #000;
+        }
+
+        .feature-text ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        .feature-text li {
+            padding: 0.75rem 0;
+            padding-left: 2rem;
+            position: relative;
+            font-size: 1.1rem;
+        }
+
+        .feature-text li::before {
+            content: '✓';
+            position: absolute;
+            left: 0;
+            color: #00D4C8;
+            font-weight: bold;
+            font-size: 1.3rem;
+        }
+
+        /* Phase Cards */
+        .phases-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 2rem;
+        }
+
+        .phase-card {
+            background: white;
+            border-radius: 10px;
+            padding: 2.5rem 2rem;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.05);
+        }
+
+        .phase-number {
+            background: linear-gradient(135deg, #00D4C8 0%, #00A89B 100%);
+            color: white;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            font-weight: bold;
+            margin-bottom: 1.5rem;
+        }
+
+        .phase-card h4 {
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+            color: #000;
+        }
+
+        .phase-card p {
+            color: #666;
+            line-height: 1.7;
+            margin-bottom: 1rem;
+        }
+
+        /* Value Props */
+        .value-props {
+            background: linear-gradient(135deg, #00D4C8 0%, #00A89B 100%);
+            color: white;
+            padding: 5rem 5%;
+        }
+
+        .value-props .section-header h2,
+        .value-props .section-header p {
+            color: white;
+        }
+
+        .value-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 2rem;
+        }
+
+        .value-item {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 2rem;
+            border-radius: 10px;
+            backdrop-filter: blur(10px);
+        }
+
+        .value-item h4 {
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+        }
+
+        /* Use Cases */
+        .use-cases {
+            background: #F9FAFB;
+        }
+
+        .use-cases-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1rem;
+        }
+
+        .use-case {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 10px;
+            text-align: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+
+        .use-case h5 {
+            font-size: 1rem;
+            color: #333;
+        }
+
+        /* CTA Sections */
+        .mid-cta {
+            background: linear-gradient(135deg, #E0F9F7 0%, #F0FDFC 100%);
+            padding: 4rem 5%;
+            text-align: center;
+        }
+
+        .mid-cta h2 {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+            color: #000;
+        }
+
+        .mid-cta p {
+            font-size: 1.25rem;
+            color: #555;
+            margin-bottom: 2rem;
+        }
+
+        .final-cta {
+            background: #000;
+            color: white;
+            text-align: center;
+            padding: 5rem 5%;
+        }
+
+        .final-cta h2 {
+            font-size: 3rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .final-cta p {
+            font-size: 1.25rem;
+            margin-bottom: 2rem;
+            color: #CCC;
+        }
+
+        /* Testimonials */
+        .testimonials {
+            background: white;
+        }
+
+        .testimonial-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 2rem;
+        }
+
+        .testimonial {
+            background: #F9FAFB;
+            padding: 2rem;
+            border-radius: 10px;
+        }
+
+        .testimonial-text {
+            font-size: 1.1rem;
+            line-height: 1.7;
+            margin-bottom: 1.5rem;
+            font-style: italic;
+            color: #555;
+        }
+
+        .testimonial-author h4 {
+            font-size: 1rem;
+            margin-bottom: 0.25rem;
+        }
+
+        .testimonial-author p {
+            font-size: 0.9rem;
+            color: #666;
+        }
+
+        /* Footer */
+        footer {
+            background: #1A1A1A;
+            color: white;
+            padding: 3rem 5%;
+            text-align: center;
+        }
+
+        footer p {
+            color: #888;
+        }
+
+        /* Responsive */
+        @media (max-width: 968px) {
+            .feature-content,
+            .testimonial-grid,
+            .value-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .benefits-grid,
+            .phases-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .use-cases-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .hero h1 {
+                font-size: 2.5rem;
+            }
+
+            .section-header h2 {
+                font-size: 2rem;
+            }
+
+            .nav-links {
+                display: none;
+            }
+        }
+
+        @media (max-width: 640px) {
+            .use-cases-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .hero h1 {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav>
+        <div class="logo">WAYWARD</div>
+        <div class="nav-links">
+            <a href="/">Home</a>
+            <a href="#features">Features</a>
+            <a href="#how-it-works">How It Works</a>
+            <a href="#demo" class="cta-button">Request Demo</a>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <h1>Transform Static Maps Into Interactive Visitor Experiences</h1>
+        <p>The modern tourism map your destination deserves. Drive engagement, generate revenue, and give visitors the tools to discover and plan their perfect trip.</p>
+        <a href="#demo" class="cta-button" style="font-size: 1.1rem; padding: 1rem 2rem;">Schedule Your Demo</a>
+
+        <div class="hero-visual">
+            <div class="map-placeholder">
+                [Interactive Map Demo Screenshot]
+            </div>
+        </div>
+    </section>
+
+    <!-- Quick Benefits -->
+    <section>
+        <div class="section-header">
+            <h2>Why Tourism Organizations Choose <span class="highlight">Wayward Maps</span></h2>
+            <p>An industry-leading visitor engagement tool that drives results</p>
+        </div>
+        <div class="benefits-grid">
+            <div class="benefit-card">
+                <div class="benefit-icon">🗺️</div>
+                <h3>Visually Stunning</h3>
+                <p>Custom-branded, mobile-optimized maps that showcase your region beautifully on any device.</p>
+            </div>
+            <div class="benefit-card">
+                <div class="benefit-icon">💰</div>
+                <h3>Revenue Generation</h3>
+                <p>Create new income streams with sponsored POI placements and premium listings.</p>
+            </div>
+            <div class="benefit-card">
+                <div class="benefit-icon">📊</div>
+                <h3>Actionable Analytics</h3>
+                <p>Understand what visitors want to see and do with detailed engagement insights.</p>
+            </div>
+            <div class="benefit-card">
+                <div class="benefit-icon">⚡</div>
+                <h3>Easy Management</h3>
+                <p>Update POIs, manage ads, and edit content in minutes—no developer needed.</p>
+            </div>
+            <div class="benefit-card">
+                <div class="benefit-icon">🔗</div>
+                <h3>Seamless Integration</h3>
+                <p>Embed on your website, share via QR codes, and integrate with your existing systems.</p>
+            </div>
+            <div class="benefit-card">
+                <div class="benefit-icon">🎯</div>
+                <h3>Visitor Engagement</h3>
+                <p>Build-your-own-itinerary feature turns browsers into committed visitors.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Feature Deep Dive: Interactive Map -->
+    <section class="feature-section" id="features">
+        <div class="feature-content">
+            <div class="feature-text">
+                <h3>Interactive Digital Maps Visitors Love to Explore</h3>
+                <ul>
+                    <li>Showcase all your region's experiences and points of interest</li>
+                    <li>Display scenic byways and routes with suggested stops</li>
+                    <li>Organize with custom map layers (outdoor recreation, dining, lodging, attractions)</li>
+                    <li>Mobile and desktop optimized for on-the-go discovery</li>
+                    <li>Embeddable anywhere—your website, visitor centers, print guides via QR codes</li>
+                    <li>Custom styling that matches your brand perfectly</li>
+                </ul>
+            </div>
+            <div class="feature-visual">
+                <div class="feature-placeholder">[Map Interface Screenshot]</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Feature: Admin Console -->
+    <section>
+        <div class="feature-content">
+            <div class="feature-visual">
+                <div class="feature-placeholder">[Admin Console Screenshot]</div>
+            </div>
+            <div class="feature-text">
+                <h3>Simple Admin Console Built for Tourism Teams</h3>
+                <ul>
+                    <li>Create and edit maps without technical skills</li>
+                    <li>Add or update POIs in seconds</li>
+                    <li>Manage sponsored ad placements for revenue</li>
+                    <li>Auto-populate locations using Google Places API</li>
+                    <li>Change icons, categories, and groupings instantly</li>
+                    <li>Low maintenance—update closures or changes as needed</li>
+                    <li>Content repository keeps everything organized</li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <!-- Feature: Build Your Own Itinerary -->
+    <section class="feature-section">
+        <div class="feature-content">
+            <div class="feature-text">
+                <h3>Build-Your-Own-Itinerary: Turn Browsers Into Visitors</h3>
+                <ul>
+                    <li>Visitors create custom trip plans directly from your map</li>
+                    <li>Save itineraries by submitting their email (instant lead capture!)</li>
+                    <li>Automated, branded email delivery with their personalized itinerary</li>
+                    <li>Optional links to events, partner promotions, or booking pages</li>
+                    <li>Increases engagement and gives you valuable visitor data</li>
+                    <li>Creates ongoing touchpoints through follow-up marketing</li>
+                </ul>
+            </div>
+            <div class="feature-visual">
+                <div class="feature-placeholder">[Build Itinerary Screenshot]</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Core Features -->
+    <section id="how-it-works">
+        <div class="section-header">
+            <h2>Complete <span class="highlight">Tourism Map Platform</span></h2>
+        </div>
+        <div class="phases-grid">
+            <div class="phase-card">
+                <div class="phase-number">🗺️</div>
+                <h4>Interactive Map Experience</h4>
+                <p><strong>Key Features:</strong></p>
+                <ul style="list-style: none; padding: 0; margin-top: 0.5rem;">
+                    <li style="margin-bottom: 0.5rem;">✓ All POIs and experiences digitized</li>
+                    <li style="margin-bottom: 0.5rem;">✓ Scenic routes & tourism layers</li>
+                    <li style="margin-bottom: 0.5rem;">✓ Sponsored ad placements</li>
+                    <li style="margin-bottom: 0.5rem;">✓ Mobile & desktop optimized</li>
+                    <li style="margin-bottom: 0.5rem;">✓ Custom brand styling</li>
+                    <li style="margin-bottom: 0.5rem;">✓ QR code embeds for print materials</li>
+                </ul>
+                <p style="margin-top: 1rem;">A visually compelling, revenue-generating map that becomes the centerpiece of your digital presence.</p>
+            </div>
+            <div class="phase-card">
+                <div class="phase-number">⚙️</div>
+                <h4>Easy Content Management</h4>
+                <p><strong>Key Features:</strong></p>
+                <ul style="list-style: none; padding: 0; margin-top: 0.5rem;">
+                    <li style="margin-bottom: 0.5rem;">✓ Easy-to-use admin dashboard</li>
+                    <li style="margin-bottom: 0.5rem;">✓ Create & edit maps instantly</li>
+                    <li style="margin-bottom: 0.5rem;">✓ Manage advertisements</li>
+                    <li style="margin-bottom: 0.5rem;">✓ Update POIs & icons</li>
+                    <li style="margin-bottom: 0.5rem;">✓ Google Places integration</li>
+                    <li style="margin-bottom: 0.5rem;">✓ Organized content repository</li>
+                </ul>
+                <p style="margin-top: 1rem;">Full control and independence. Update your map anytime without waiting on developers or technical support.</p>
+            </div>
+            <div class="phase-card">
+                <div class="phase-number">📍</div>
+                <h4>Give Visitors Tools to Plan Their Trip</h4>
+                <p><strong>Key Features:</strong></p>
+                <ul style="list-style: none; padding: 0; margin-top: 0.5rem;">
+                    <li style="margin-bottom: 0.5rem;">✓ Build-your-own-itinerary tool</li>
+                    <li style="margin-bottom: 0.5rem;">✓ Save & share custom trip plans</li>
+                    <li style="margin-bottom: 0.5rem;">✓ Email capture for marketing</li>
+                    <li style="margin-bottom: 0.5rem;">✓ Automated branded follow-ups</li>
+                    <li style="margin-bottom: 0.5rem;">✓ Personalized recommendations</li>
+                    <li style="margin-bottom: 0.5rem;">✓ Links to bookings & events</li>
+                </ul>
+                <p style="margin-top: 1rem;">Empower visitors to create their perfect trip while capturing valuable data you can use for ongoing engagement and marketing.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Value Props -->
+    <section class="value-props">
+        <div style="max-width: 1200px; margin: 0 auto;">
+            <div class="section-header">
+                <h2>The Value Your Tourism Organization Gains</h2>
+                <p>More than just a map—a complete visitor engagement platform</p>
+            </div>
+            <div class="value-grid">
+                <div class="value-item">
+                    <h4>🎯 Modern, Industry-Leading Tool</h4>
+                    <p>Position your destination at the forefront of digital tourism with a cutting-edge platform visitors expect and love to use.</p>
+                </div>
+                <div class="value-item">
+                    <h4>🚗 Align With State Initiatives</h4>
+                    <p>Support and promote scenic byways, state tourism programs, and regional partnerships with dedicated map layers and routes.</p>
+                </div>
+                <div class="value-item">
+                    <h4>💵 Generate Revenue</h4>
+                    <p>Create sustainable income through sponsored POI placements and premium listings—offsetting platform costs and funding future initiatives.</p>
+                </div>
+                <div class="value-item">
+                    <h4>📈 Scalable Foundation</h4>
+                    <p>Start with maps and itineraries, then expand to bookings, personalization, CRM integration, and more as your needs grow.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Mid-Page CTA -->
+    <section class="mid-cta">
+        <h2>Ready to See Your Map Come to Life?</h2>
+        <p>Schedule a demo and we'll show you exactly how your region will look on Wayward.</p>
+        <a href="#demo" class="cta-button" style="font-size: 1.1rem; padding: 1rem 2.5rem;">Schedule Your Demo</a>
+    </section>
+
+    <!-- Use Cases -->
+    <section class="use-cases">
+        <div style="max-width: 1200px; margin: 0 auto;">
+            <div class="section-header">
+                <h2>Perfect For Every Type of <span class="highlight">Tourism Organization</span></h2>
+            </div>
+            <div class="use-cases-grid">
+                <div class="use-case">
+                    <h5>🏛️ Destination Marketing Organizations</h5>
+                </div>
+                <div class="use-case">
+                    <h5>🏨 Convention & Visitors Bureaus</h5>
+                </div>
+                <div class="use-case">
+                    <h5>🌲 State & Regional Tourism Boards</h5>
+                </div>
+                <div class="use-case">
+                    <h5>🏞️ National & State Parks</h5>
+                </div>
+                <div class="use-case">
+                    <h5>🚗 Scenic Byway Organizations</h5>
+                </div>
+                <div class="use-case">
+                    <h5>🏪 Chambers of Commerce</h5>
+                </div>
+                <div class="use-case">
+                    <h5>⛰️ Adventure Tourism Regions</h5>
+                </div>
+                <div class="use-case">
+                    <h5>🏙️ City Tourism Departments</h5>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Social Proof -->
+    <section class="testimonials">
+        <div class="section-header">
+            <h2>Trusted by Tourism & Travel Brands <span class="highlight">Globally</span></h2>
+            <p>See what tourism organizations are saying about Wayward</p>
+        </div>
+        <div class="testimonial-grid">
+            <div class="testimonial">
+                <div class="testimonial-text">
+                    "Wayward's tourism management software helps us easily showcase Visit Unforgettable Forgottonia's hidden gems... They're an extension of our team committed to making a trip to Forgottonia a more unforgettable experience."
+                </div>
+                <div class="testimonial-author">
+                    <h4>Jock Hedblade</h4>
+                    <p>Executive Director, Visit Unforgettable Forgottonia</p>
+                </div>
+            </div>
+            <div class="testimonial">
+                <div class="testimonial-text">
+                    "Working with the Wayward team has been awesome. They've helped us create fun, engaging content that really shows off the best of Verona... It's been a great partnership and we love what we've built together."
+                </div>
+                <div class="testimonial-author">
+                    <h4>Allison Plumer</h4>
+                    <p>Tourism Coordinator, Visit Verona WI</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Final CTA -->
+    <section class="final-cta" id="demo">
+        <h2>Transform Your Region's Visitor Experience</h2>
+        <p>Join 50+ tourism and travel brands using Wayward to engage visitors and drive results.</p>
+        <a href="https://wayward.travel/demo" class="cta-button" style="font-size: 1.1rem; padding: 1rem 2rem;">Request a Demo</a>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <p>&copy; 2026 Wayward. The Modern Tourism Platform. | <a href="https://wayward.travel" style="color: #00D4C8;">wayward.travel</a></p>
+    </footer>
+
+    <script>
+        // Smooth scrolling
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }
+            });
+        });
+
+        // Simple scroll animations
+        const observerOptions = {
+            threshold: 0.1,
+            rootMargin: '0px 0px -50px 0px'
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.style.opacity = '1';
+                    entry.target.style.transform = 'translateY(0)';
+                }
+            });
+        }, observerOptions);
+
+        document.querySelectorAll('.benefit-card, .phase-card, .testimonial').forEach(el => {
+            el.style.opacity = '0';
+            el.style.transform = 'translateY(20px)';
+            el.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
+            observer.observe(el);
+        });
+    </script>
+</body>
+</html>
